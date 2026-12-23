@@ -1,0 +1,41 @@
+# PricePilot data handling
+
+The popup uses activeTab on opening to read the selected tab URL and recognize a Walmart US item ID. The connected popup and website send the numeric item ID and optional product-name slug to the Supabase preview service to obtain product details. Query strings are excluded. Opening the popup on an item can start this request automatically. The lookup uses Walmart and the browser loads images from Walmart’s image CDN. Recent product details are cached. No browsing history, page HTML, cart data or payment data is collected. Opening the Walmart link navigates to that retailer.
+
+Previous guest entries stay on this device. They are never silently transferred to a signed-in account. Uninstalling clears extension data. Notifications may display product details on a lock screen.
+
+In a connected build, email and password authentication is handled by Supabase. Sessions are stored locally. Signed-in watches, product IDs, alert thresholds and notification preferences go to the configured Supabase project. Local records are never automatically uploaded. When authorized tracking runs, the backend sends batched item IDs to Walmart. A shared price series can be reused across accounts. Removing a synced watch deletes the watch and associated alert events. Shared product information remains. Signing out does not delete the account. Email alerts, if enabled, send the verified recipient and price details through the configured Gmail account.
+
+This build is for private testing. Before distribution provide the operator's identity, support and deletion contact, retention limits, data rights, and a working account deletion process.
+Manual web entries stay in localStorage on this origin. In synced mode the web app uses the same Supabase project and saves its session only in memory. GitHub Pages hosts the web files.
+
+Comparison uses the item ID and cached title to search Walmart. Results are cached for 15 minutes and old search rows are pruned on later searches. The connected extension may read i5.walmartimages.com images to compare colors locally. Outbound searches send a barcode or title to the selected store when clicked.
+
+The scripting permission supports two explicit actions on the active tab. Read offer extracts public product metadata on supported retailer pages and saves an offer locally. Fill on Walmart enters a user-provided code in an empty promo field without submitting it. Offers, expense entries and budget are stored in localStorage, keyed by account in this browser profile. Anyone with access to browser storage may be able to inspect those values. Delete entries with Delete, clear the budget with a blank value or clear site data to erase all local entries. Do not save private links. This data is not synced to Supabase.
+
+The connected extension requests www.walmart.com access for device previews. When the service cannot find an item or returns a stale observation, the popup may request the public product page directly without cookies, tracking parameters or referrer. It only uses structured data matching the requested SKU. This preview is not uploaded as a verified server price.
+
+Version 0.5.2 can read public structured product markup in one open Walmart product tab matching the requested item ID in the same window. The connected build adds a script on the PricePilot GitHub Pages site only. When you paste a Walmart link or item ID into the item field there, the extension can supply the matching product preview to the page. It passes the ID and product slug to the extension worker, without tracking parameters. The worker returns the product ID, title, image URL, price if available, source and time. Raw tab markup stays in the extension. Local previews never count as server price verification.
+
+The connected popup can check the active tab and up to three matching Walmart tabs in the current window. If structured data is missing, it checks the canonical product URL, primary title, product image and USD price. After a pasted link fails other checks, the popup may open one regular Walmart tab using the item ID. Normal Walmart browsing and sign-in settings apply to that tab. PricePilot leaves it open. The lookup service can send product search terms from the link or product title to Walmart to find alternatives. Search hints stay separate from verified history.
+
+
+From 0.6.0 the published builds require verified email for wishlist saves. Email is preselected on new watches and can be turned off per item. Leave the target blank for any confirmed same-offer drop. Signing out clears the displayed account data. Background email alerts continue on the server until disabled or removed. Only the verified account email is used. Spending and saved offers stay in account-specific local storage on this device. Clear site or extension data to remove legacy browser-only entries.
+
+Sign-in and registration load Cloudflare Turnstile through a dedicated verification page. Cloudflare processes browser and connection signals to evaluate automated activity. Supabase receives the resulting single-use token for authentication. The verification page does not receive the password. The signup filter checks common temporary email domains and limits account creation using a time-bucketed hash of the IP address when available. Old counters are pruned on later signups. These checks may affect shared connections.
+
+
+From 0.8.4 the extension sends typed comparison search terms (after a short pause) directly to Walmart public search without cookies or a referrer. It caches up to 20 recent searches in memory for two minutes. Search cards, selected public product specifications, and comparison results remain on the device, and are not written to price history or watches. Only a selected product requires an exact listing lookup. The hosted website filters existing related results; full keyword search runs in the connected extension.
+
+From 0.8.5, opening Compare requests a category-level search; brand-only queries may include the current category. The extension holds up to 20 recent search result sets for five minutes in memory and in Chrome session storage when available, so reopening the popup can reuse suggestions. Session storage is cleared when the extension/browser session ends; expired results are not used. Search cards contain only public product identifiers, titles, image URLs and product category fields. The extension does not add them to the watchlist or price history.
+
+From 0.8.6, if a typed comparison search fails, the connected extension may
+open one ordinary Walmart search tab in the background. That tab uses normal
+Walmart browser cookies and site settings; PricePilot does not read or export
+cookies or account data. It extracts only public product card IDs, titles,
+category/brand fields, image URLs and exact product links. An unresolved or
+verification tab is left available for the user. If the optional catalog
+search Edge Function is deployed, typed search terms may be sent to the
+configured Supabase backend for authorized server-side Walmart search. The
+existing query cache and provider request budget apply; catalog search
+suggestions are not written to watches, history or alerts.
